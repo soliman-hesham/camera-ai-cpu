@@ -1,0 +1,60 @@
+{
+  "model_path": "yolox_nano.onnx",
+  "data_dir": "data",
+  "person_conf": 0.4,
+  "motion_min_area_pct": 0.5,
+  "detect_every_n_seconds": 0.5,
+  "event_cooldown_seconds": 10,
+  "target_fps": 3,
+  "cameras": [
+    {
+      "id": "cam1",
+      "name": "Test video loop (demo, not a real camera)",
+      "url": "file:vtest.avi",
+      "zone": [
+        [
+          0.55,
+          0.45
+        ],
+        [
+          1.0,
+          0.45
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.55,
+          1.0
+        ]
+      ],
+      "line": [
+        [
+          0.0,
+          0.6
+        ],
+        [
+          1.0,
+          0.6
+        ]
+      ]
+    }
+  ],
+  "auth": {
+    "user": "admin",
+    "password": "demo1234"
+  },
+  "llm": {
+    "base_url": "",
+    "api_key": "",
+    "model": "auto"
+  },
+  "alerts": {
+    "log": true,
+    "webhook_url": "",
+    "telegram_bot_token": "",
+    "telegram_chat_id": ""
+  },
+  "retention_days": 7
+}

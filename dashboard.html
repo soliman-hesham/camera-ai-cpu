@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Camera AI prototype</title>
+<style>*{box-sizing:border-box}body{font-family:system-ui;margin:0;background:#0f1419;color:#e6e6e6}header{padding:14px 20px;background:#1a222c;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{background:#b45309;color:#fff;padding:3px 10px;border-radius:12px;font-size:12px}main{padding:20px;max-width:1200px;margin:auto}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:14px}@media(max-width:800px){.row{grid-template-columns:1fr}}
+.card{background:#1a222c;padding:14px;border-radius:8px}.ok{color:#4ade80}.bad{color:#f87171}.k{display:flex;gap:10px;margin:8px 0}.k div{flex:1;background:#0f1419;border-radius:6px;padding:8px;text-align:center}.k b{display:block;font-size:24px}
+#live{width:100%;border-radius:6px;background:#000;min-height:200px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}.ev{background:#1a222c;border-radius:8px;overflow:hidden;font-size:13px}.ev img{width:100%;display:block}.ev div{padding:8px}
+h3{margin:22px 0 6px}select,button{background:#243142;color:#fff;border:1px solid #38485c;border-radius:6px;padding:6px 10px}
+.t-zone{border-top:3px solid #ef4444}.t-line_in{border-top:3px solid #38bdf8}.t-line_out{border-top:3px solid #a78bfa}.t-person{border-top:3px solid #22c55e}.t-test{border-top:3px solid #888}
+.bars{display:flex;align-items:flex-end;gap:3px;height:60px}.bars i{flex:1;background:#38bdf8;min-height:2px;border-radius:2px}</style>
+<header><b>Camera AI monitoring (prototype)</b><span><button onclick="fetch('/api/alert-test',{method:'POST'}).then(load)">Send test alert</button></span><span class=badge>DEMO: test video, not a real camera</span></header>
+<main><div class=row><div class=card><b id=cn>Live view</b> <small>(annotated, refreshed every 2 s; orange = zone, blue = line, red box = person in zone)</small><br><img id=live></div>
+<div class=card id=info></div></div>
+<h3>AI summary (24h)</h3><div class=card id=sum>...</div>
+<h3>Ask the system (Arabic or English, keyword based, not an LLM)</h3><div class=card><input id=q placeholder='كام شخص دخل النهارده؟ / how many in the zone last hour?' style='width:70%;padding:8px;background:#0f1419;color:#fff;border:1px solid #38485c;border-radius:6px'> <button onclick=ask()>Ask</button><div id=ans style='margin-top:8px'></div></div><h3>Events per hour (last 24 h)</h3><div class=card><div class=bars id=bars></div></div>
+<h3>Recent events <select id=flt onchange=load()><option value="">all</option><option>zone</option><option>line_in</option><option>line_out</option><option>person</option><option>test</option></select></h3><div class=grid id=evs></div></main>
+<script>
+const names={zone:'Person in zone',line_in:'Line crossed IN',line_out:'Line crossed OUT',person:'Person detected',test:'Test alert'};
+async function load(){const s=await (await fetch('/api/status')).json();const [id,c]=Object.entries(s.cameras)[0]||[];
+if(c){cn.textContent=id+': '+c.name;live.src='/live/'+id+'.jpg?'+Date.now();
+info.innerHTML=`Status: <span class="${c.status=='online'?'ok':'bad'}">${c.status}</span> | read ${c.fps} fps | motion ${c.motion_pct??'-'}%<div class=k><div><b>${c.people_now}</b>people now</div><div><b>${c.line_in}</b>line in</div><div><b>${c.line_out}</b>line out</div></div>Model: ${s.model}<br>Avg inference: ${s.inference_ms_avg??'-'} ms (${s.inference_runs} runs)`}
+const st=await (await fetch('/api/stats')).json();const tot=Array(24).fill(0);Object.values(st.by_kind_per_hour_bucket).forEach(o=>Object.entries(o).forEach(([b,n])=>tot[b]=(tot[b]||0)+n));const m=Math.max(1,...tot);bars.innerHTML=tot.map(n=>`<i style="height:${n/m*100}%" title="${n}"></i>`).join('');
+const e=await (await fetch('/api/events?limit=24'+(flt.value?'&kind='+flt.value:''))).json();
+evs.innerHTML=e.map(x=>`<div class="ev t-${x.kind}">${x.snap?`<img src="/snap/${x.snap}">`:''}<div><b>${names[x.kind]||x.kind}</b> x${x.persons} (conf ${x.conf.toFixed(2)})<br>${x.camera} · ${new Date(x.ts*1000).toLocaleTimeString()} ${x.demo?'<span class=badge>demo</span>':''}</div></div>`).join('')||'<i>No events yet</i>'}
+async function sm(){const s=await (await fetch('/api/summary')).json();sum.innerHTML=s.summary+'<br><small>Source: '+s.source+(s.label?' | '+s.label:'')+'</small>'}
+async function ask(){const r=await (await fetch('/api/ask?q='+encodeURIComponent(q.value))).json();ans.innerHTML=r.answer+'<br><small>'+r.source+' | demo data</small>'}
+q.addEventListener('keydown',e=>{if(e.key=='Enter')ask()});sm();setInterval(sm,15000);load();setInterval(load,2000)
+</script>
