@@ -1,0 +1,6 @@
+Third-party assets bundled in this repository
+
+- yolox_nano.onnx: YOLOX-nano (Megvii). Apache License 2.0.
+  https://github.com/Megvii-BaseDetection/YOLOX
+- vtest.avi: the pedestrian sample video distributed with OpenCV for testing
+  motion detection. Included so the demo runs without a camera.

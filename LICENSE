@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Bundled third-party assets:
-- yolox_nano.onnx: YOLOX-nano (Megvii), Apache License 2.0.
-- vtest.avi: the OpenCV sample pedestrian video used by the OpenCV project for
-  testing motion detection. It is included so the demo runs without a camera.
